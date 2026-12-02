@@ -1,0 +1,435 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4c013f919523164796d1a0450d7358f, type: 3}
+  m_Name: VanguardCombatMoveSet
+  m_EditorClassIdentifier: Assembly-CSharp::CombatMoveSet
+  moves:
+  - attackType: 0
+    attackHeight: 0
+    animationTrigger: LeftPunch
+    hitReactionTrigger: HitReaction
+    damage: 4
+    startupSeconds: 0.08
+    activeSeconds: 0.1
+    recoverySeconds: 0.2
+    cancelWindowSeconds: 0.12
+    range: 1.5
+    knockback: {x: 1, y: 0.2, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.15
+    blockstunSeconds: 0.12
+    chipDamageRatio: 0
+    guardDamage: 8
+    hitstopSeconds: 0.03
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 0
+    hitReaction: 0
+    cancelInto: 020000000300000005000000
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 1
+    attackHeight: 0
+    animationTrigger: RightPunch
+    hitReactionTrigger: HitReaction
+    damage: 5
+    startupSeconds: 0.1
+    activeSeconds: 0.1
+    recoverySeconds: 0.23
+    cancelWindowSeconds: 0.14
+    range: 1.7
+    knockback: {x: 1.2, y: 0.2, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.2
+    blockstunSeconds: 0.14
+    chipDamageRatio: 0
+    guardDamage: 10
+    hitstopSeconds: 0.03
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 0
+    hitReaction: 0
+    cancelInto: 020000000300000005000000
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 9
+    attackHeight: 0
+    animationTrigger: HeavyAttack
+    hitReactionTrigger: HitReaction
+    damage: 8
+    startupSeconds: 0.18
+    activeSeconds: 0.12
+    recoverySeconds: 0.4
+    cancelWindowSeconds: 0
+    range: 1.8
+    knockback: {x: 2, y: 0.4, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.35
+    blockstunSeconds: 0.25
+    chipDamageRatio: 0.03
+    guardDamage: 20
+    hitstopSeconds: 0.05
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 1
+    hitReaction: 1
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 2
+    attackHeight: 1
+    animationTrigger: LeftKick
+    hitReactionTrigger: HitReaction
+    damage: 7
+    startupSeconds: 0.14
+    activeSeconds: 0.12
+    recoverySeconds: 0.3
+    cancelWindowSeconds: 0
+    range: 2
+    knockback: {x: 1.8, y: 0.2, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.3
+    blockstunSeconds: 0.2
+    chipDamageRatio: 0
+    guardDamage: 14
+    hitstopSeconds: 0.03
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 0
+    hitReaction: 0
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 3
+    attackHeight: 1
+    animationTrigger: RightKick
+    hitReactionTrigger: HitReaction
+    damage: 8
+    startupSeconds: 0.18
+    activeSeconds: 0.14
+    recoverySeconds: 0.36
+    cancelWindowSeconds: 0
+    range: 2.1
+    knockback: {x: 2.2, y: 0.3, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.35
+    blockstunSeconds: 0.25
+    chipDamageRatio: 0
+    guardDamage: 16
+    hitstopSeconds: 0.03
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 0
+    hitReaction: 0
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 4
+    attackHeight: 3
+    animationTrigger: HeavyAttack
+    hitReactionTrigger: HitReaction
+    damage: 12
+    startupSeconds: 0.25
+    activeSeconds: 0.18
+    recoverySeconds: 0.6
+    cancelWindowSeconds: 0
+    range: 2.1
+    knockback: {x: 2, y: 4, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.5
+    blockstunSeconds: 0.35
+    chipDamageRatio: 0.08
+    guardDamage: 30
+    hitstopSeconds: 0.07
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 2
+    hitReaction: 2
+    cancelInto: 07000000080000000b000000
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 5
+    attackHeight: 2
+    animationTrigger: LeftKick
+    hitReactionTrigger: HitReaction
+    damage: 10
+    startupSeconds: 0.2
+    activeSeconds: 0.16
+    recoverySeconds: 0.6
+    cancelWindowSeconds: 0
+    range: 1.8
+    knockback: {x: 1.5, y: 0, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.45
+    blockstunSeconds: 0.35
+    chipDamageRatio: 0.05
+    guardDamage: 25
+    hitstopSeconds: 0.06
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 0
+    hitReaction: 3
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 6
+    attackHeight: 1
+    animationTrigger: HeavyAttack
+    hitReactionTrigger: HitReaction
+    damage: 15
+    startupSeconds: 0.12
+    activeSeconds: 0.12
+    recoverySeconds: 0.45
+    cancelWindowSeconds: 0
+    range: 1.35
+    knockback: {x: 4, y: 1, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.55
+    blockstunSeconds: 0.2
+    chipDamageRatio: 0
+    guardDamage: 0
+    hitstopSeconds: 0.08
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 3
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 3
+    hitReaction: 3
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 10
+    attackHeight: 1
+    animationTrigger: RightKick
+    hitReactionTrigger: HitReaction
+    damage: 6
+    startupSeconds: 0.1
+    activeSeconds: 0.12
+    recoverySeconds: 0.35
+    cancelWindowSeconds: 0
+    range: 1.7
+    knockback: {x: 1.2, y: 1.2, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.25
+    blockstunSeconds: 0.18
+    chipDamageRatio: 0
+    guardDamage: 12
+    hitstopSeconds: 0.03
+    cooldownSeconds: 0
+    heatCost: 0
+    heatGainOnHit: 2
+    heatGainOnBlock: 1
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 1
+    canHitAirborne: 1
+    causesKnockdown: 0
+    priority: 0
+    hitReaction: 0
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 7
+    attackHeight: 1
+    animationTrigger: HeatBurst
+    hitReactionTrigger: HitReaction
+    damage: 18
+    startupSeconds: 0.15
+    activeSeconds: 0.2
+    recoverySeconds: 0.5
+    cancelWindowSeconds: 0
+    range: 2.5
+    knockback: {x: 3, y: 4, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.65
+    blockstunSeconds: 0.4
+    chipDamageRatio: 0.05
+    guardDamage: 28
+    hitstopSeconds: 0.1
+    cooldownSeconds: 0
+    heatCost: 20
+    heatGainOnHit: 0
+    heatGainOnBlock: 0
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 5
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 2
+    hitReaction: 2
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 8
+    attackHeight: 1
+    animationTrigger: SpecialMove
+    hitReactionTrigger: HitReaction
+    damage: 26
+    startupSeconds: 0.25
+    activeSeconds: 0.25
+    recoverySeconds: 0.75
+    cancelWindowSeconds: 0
+    range: 2.8
+    knockback: {x: 4, y: 3, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 0.8
+    blockstunSeconds: 0.55
+    chipDamageRatio: 0.06
+    guardDamage: 35
+    hitstopSeconds: 0.12
+    cooldownSeconds: 2
+    heatCost: 5
+    heatGainOnHit: 0
+    heatGainOnBlock: 0
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 40
+    requiresLowHealth: 1
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 3
+    hitReaction: 2
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}
+  - attackType: 11
+    attackHeight: 1
+    animationTrigger: SpecialMove
+    hitReactionTrigger: HitReaction
+    damage: 35
+    startupSeconds: 0.38
+    activeSeconds: 0.3
+    recoverySeconds: 1
+    cancelWindowSeconds: 0
+    range: 3.8
+    knockback: {x: 5, y: 6, z: 0}
+    knockbackControlSeconds: 0.18
+    hitstunSeconds: 1
+    blockstunSeconds: 0.7
+    chipDamageRatio: 0.08
+    guardDamage: 45
+    hitstopSeconds: 0.16
+    cooldownSeconds: 6
+    heatCost: 20
+    heatGainOnHit: 0
+    heatGainOnBlock: 0
+    heatDamageMultiplier: 1.25
+    heatDurationSeconds: 0
+    counterDamageMultiplier: 1.25
+    counterHitstunMultiplier: 1.5
+    healthThreshold: 0
+    requiresLowHealth: 0
+    canUseWhileAirborne: 0
+    canHitAirborne: 1
+    causesKnockdown: 1
+    priority: 3
+    hitReaction: 2
+    cancelInto: 
+    attackVfxPrefab: {fileID: 0}
+    hitVfxPrefab: {fileID: 0}

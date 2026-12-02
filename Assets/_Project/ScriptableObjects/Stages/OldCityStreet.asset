@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ef26e31d7a988498e024fd9351e244, type: 3}
+  m_Name: OldCityStreet
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
+  stageId: old-city-street
+  displayName: Old City Street
+  description: An Indian-inspired market lane with painted facades and warm shopfronts.
+  stagePrefab: {fileID: 1332033280595368741, guid: 1f57c503bb015714b944ce21102640a8, type: 3}
+  spawnPoints: {fileID: 4588322189791814107, guid: 1f57c503bb015714b944ce21102640a8, type: 3}
+  cameraOffset: {x: 0, y: 6, z: -11}
+  cameraZoomLimiter: 17
+  cameraMinFov: 42
+  cameraMaxFov: 58
+  environment:
+    ambientColor: {r: 0.53, g: 0.36, b: 0.23, a: 1}
+    keyLightColor: {r: 1, g: 0.66, b: 0.32, a: 1}
+    keyLightIntensity: 1.1
+    fogEnabled: 0
+    fogColor: {r: 0.53, g: 0.36, b: 0.23, a: 1}
+    fogDensity: 0.012
+  skyboxMaterial: {fileID: 2100000, guid: f50696986a03d9b429e3ea19d5e0ecb3, type: 2}

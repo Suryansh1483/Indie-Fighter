@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ef26e31d7a988498e024fd9351e244, type: 3}
+  m_Name: IronworksWarehouse
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
+  stageId: iron-warehouse
+  displayName: Ironworks Warehouse
+  description: A steel warehouse lined with gantries and crates.
+  stagePrefab: {fileID: 7413417651850977352, guid: 0e9b5e2f3f54cfd44b1732ae58ee59ca, type: 3}
+  spawnPoints: {fileID: 973091374293077739, guid: 0e9b5e2f3f54cfd44b1732ae58ee59ca, type: 3}
+  cameraOffset: {x: 0, y: 6, z: -11}
+  cameraZoomLimiter: 17
+  cameraMinFov: 42
+  cameraMaxFov: 58
+  environment:
+    ambientColor: {r: 0.27, g: 0.29, b: 0.31, a: 1}
+    keyLightColor: {r: 0.72, g: 0.79, b: 0.84, a: 1}
+    keyLightIntensity: 1.1
+    fogEnabled: 1
+    fogColor: {r: 0.27, g: 0.29, b: 0.31, a: 1}
+    fogDensity: 0.012
+  skyboxMaterial: {fileID: 2100000, guid: e767f44c543d9fc4ba15d0c177e37cd9, type: 2}

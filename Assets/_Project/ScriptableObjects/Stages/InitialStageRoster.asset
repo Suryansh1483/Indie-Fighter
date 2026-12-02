@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71157dd3520e435449b5db5f39bd5872, type: 3}
+  m_Name: InitialStageRoster
+  m_EditorClassIdentifier: Assembly-CSharp::StageRoster
+  stages:
+  - {fileID: 11400000, guid: b9ea52a2478901548b0d69af221165d8, type: 2}
+  - {fileID: 11400000, guid: 92e96addb51e73e4bba2ffca93b3f77c, type: 2}
+  - {fileID: 11400000, guid: 918e5e6d174d399439f615ea7ac41f60, type: 2}
+  - {fileID: 11400000, guid: 344daaab1aa0c96458cdc390c8f383c2, type: 2}

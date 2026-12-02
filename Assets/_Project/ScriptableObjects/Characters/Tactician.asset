@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d5ccd9c00df1740b2e519542ab5f14, type: 3}
+  m_Name: Tactician
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterDefinition
+  characterId: tactician
+  displayName: Tactician
+  description: A technical fighter who rewards precise timing and varied offense.
+  fightingStyle: Technical
+  portrait: {fileID: 0}
+  unlockedByDefault: 1
+  characterPrefab: {fileID: 1185173867133782837, guid: 1859af33b324b88468f6a5111253d6c2, type: 3}
+  primaryMaterial: {fileID: 2100000, guid: d9e91a66ea2a78549bed677147d69c0c, type: 2}
+  accentMaterial: {fileID: 2100000, guid: 77b7dd882b5418e428aaced01caf112b, type: 2}
+  primaryColor: {r: 0.68, g: 0.31, b: 0.06, a: 1}
+  accentColor: {r: 0.12, g: 0.16, b: 0.23, a: 1}
+  animatorController: {fileID: 9100000, guid: 9673a91998698c24798c6719035408f0, type: 2}
+  hitEffectPrefab: {fileID: 3101858178985780963, guid: e5c2ededa724c09479d6241be8f09576, type: 3}
+  voiceClip: {fileID: 8300000, guid: 7e03ffc38f4bab549b37ea3a11768adc, type: 3}
+  specialMoveClip: {fileID: 8300000, guid: fada8d1bde9e317479f77dc01edf3009, type: 3}
+  ultimateMoveClip: {fileID: 8300000, guid: fada8d1bde9e317479f77dc01edf3009, type: 3}
+  stats:
+    maxHealth: 95
+    movementSpeed: 6.4
+    dashSpeed: 14.933333
+    jumpForce: 7
+  combatMoveSet: {fileID: 11400000, guid: 2df5025b8b71ed54dad87486e58b5dc9, type: 2}
+  specialMove: 8
+  ultimateMove: 11

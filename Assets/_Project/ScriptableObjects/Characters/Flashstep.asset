@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d5ccd9c00df1740b2e519542ab5f14, type: 3}
+  m_Name: Flashstep
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterDefinition
+  characterId: flashstep
+  displayName: Flashstep
+  description: A fast pressure fighter built around quick movement and short recovery.
+  fightingStyle: Speed
+  portrait: {fileID: 0}
+  unlockedByDefault: 1
+  characterPrefab: {fileID: 8342549158747981973, guid: 3d310593fd269fc4c9f71380c81b4ec1, type: 3}
+  primaryMaterial: {fileID: 2100000, guid: 691ce5fdfa81be24caa1953d77ab7bb9, type: 2}
+  accentMaterial: {fileID: 2100000, guid: b3e77da666ad0e14f9ef6388b5cc7511, type: 2}
+  primaryColor: {r: 0.08, g: 0.27, b: 0.66, a: 1}
+  accentColor: {r: 0.15, g: 0.82, b: 0.94, a: 1}
+  animatorController: {fileID: 9100000, guid: 9673a91998698c24798c6719035408f0, type: 2}
+  hitEffectPrefab: {fileID: 3101858178985780963, guid: e5c2ededa724c09479d6241be8f09576, type: 3}
+  voiceClip: {fileID: 8300000, guid: 7e03ffc38f4bab549b37ea3a11768adc, type: 3}
+  specialMoveClip: {fileID: 8300000, guid: fada8d1bde9e317479f77dc01edf3009, type: 3}
+  ultimateMoveClip: {fileID: 8300000, guid: fada8d1bde9e317479f77dc01edf3009, type: 3}
+  stats:
+    maxHealth: 90
+    movementSpeed: 7.2
+    dashSpeed: 16.8
+    jumpForce: 7
+  combatMoveSet: {fileID: 11400000, guid: fc3259a3d9567e94aae5c56c5209c99b, type: 2}
+  specialMove: 8
+  ultimateMove: 11

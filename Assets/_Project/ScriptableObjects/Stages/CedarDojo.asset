@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ef26e31d7a988498e024fd9351e244, type: 3}
+  m_Name: CedarDojo
+  m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
+  stageId: dojo
+  displayName: Cedar Dojo
+  description: A cedar training hall with lantern-lit beams and marked floor.
+  stagePrefab: {fileID: 2794606446704349171, guid: 1c225e4f9cb979543af978b5335a1dc9, type: 3}
+  spawnPoints: {fileID: 3752932180429532489, guid: 1c225e4f9cb979543af978b5335a1dc9, type: 3}
+  cameraOffset: {x: 0, y: 6, z: -11}
+  cameraZoomLimiter: 17
+  cameraMinFov: 42
+  cameraMaxFov: 58
+  environment:
+    ambientColor: {r: 0.48, g: 0.42, b: 0.34, a: 1}
+    keyLightColor: {r: 1, g: 0.78, b: 0.54, a: 1}
+    keyLightIntensity: 1.1
+    fogEnabled: 0
+    fogColor: {r: 0.48, g: 0.42, b: 0.34, a: 1}
+    fogDensity: 0.012
+  skyboxMaterial: {fileID: 2100000, guid: 9898aa4074539334ebb5a4fdac6c6ef4, type: 2}
