@@ -37,12 +37,7 @@ public class FightCamera : MonoBehaviour
     {
         Vector3 centerPoint = GetCenterPoint();
 
-        Vector3 desiredPosition =
-        new Vector3(
-            centerPoint.x,
-            offset.y,
-            offset.z
-        );
+        Vector3 desiredPosition = centerPoint + offset;
 
         Vector3 smoothedPosition = Vector3.Lerp(
             transform.position,

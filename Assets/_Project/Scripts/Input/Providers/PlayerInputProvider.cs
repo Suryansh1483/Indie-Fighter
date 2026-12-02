@@ -19,10 +19,8 @@ public class PlayerInputProvider : MonoBehaviour
     // =========================
     public bool CrouchHeld
     {
-        get
-        {
-            return MoveInput.y < -0.5f;
-        }
+        get;
+        private set;
     }
 
     // =========================
@@ -89,6 +87,16 @@ public class PlayerInputProvider : MonoBehaviour
         private set;
     }
 
+    public bool DashPressed { get; private set; }
+    public bool UltimatePressed { get; private set; }
+    public bool PausePressed { get; private set; }
+
+    public bool LightAttackPressed => LeftPunchPressed;
+    public bool KickPressed => LeftKickPressed || RightKickPressed;
+    public bool SpecialPressed => SpecialMovePressed;
+
+    private bool callbacksRegistered;
+
     private void Awake()
     {
         inputActions =
@@ -97,7 +105,8 @@ public class PlayerInputProvider : MonoBehaviour
 
     private void OnEnable()
     {
-        inputActions.Enable();
+        if (!callbacksRegistered)
+        {
 
         // =========================
         // MOVE
@@ -119,6 +128,31 @@ public class PlayerInputProvider : MonoBehaviour
         inputActions.Gameplay.Jump.performed += ctx =>
         {
             JumpPressed = true;
+        };
+
+        inputActions.Gameplay.Crouch.performed += ctx =>
+        {
+            CrouchHeld = true;
+        };
+
+        inputActions.Gameplay.Crouch.canceled += ctx =>
+        {
+            CrouchHeld = false;
+        };
+
+        inputActions.Gameplay.Dash.performed += ctx =>
+        {
+            DashPressed = true;
+        };
+
+        inputActions.Gameplay.Ultimate.performed += ctx =>
+        {
+            UltimatePressed = true;
+        };
+
+        inputActions.Gameplay.Pause.performed += ctx =>
+        {
+            PausePressed = true;
         };
 
         // =========================
@@ -197,11 +231,25 @@ public class PlayerInputProvider : MonoBehaviour
         {
             ThrowPressed = true;
         };
+
+            callbacksRegistered = true;
+        }
+
+        inputActions.Enable();
     }
 
     private void OnDisable()
     {
         inputActions.Disable();
+        MoveInput = Vector2.zero;
+        BlockHeld = false;
+        CrouchHeld = false;
+        ResetPressedInputs();
+    }
+
+    private void OnDestroy()
+    {
+        inputActions.Dispose();
     }
 
     private void LateUpdate()
@@ -210,20 +258,22 @@ public class PlayerInputProvider : MonoBehaviour
         // RESET ONE FRAME INPUTS
         // =========================
 
-        JumpPressed = false;
+        ResetPressedInputs();
+    }
 
+    private void ResetPressedInputs()
+    {
+        JumpPressed = false;
+        DashPressed = false;
+        UltimatePressed = false;
+        PausePressed = false;
         LeftPunchPressed = false;
         RightPunchPressed = false;
-
         LeftKickPressed = false;
         RightKickPressed = false;
-
         HeavyAttackPressed = false;
-
         HeatBurstPressed = false;
-
         SpecialMovePressed = false;
-
         ThrowPressed = false;
     }
 

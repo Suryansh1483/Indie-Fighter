@@ -6,6 +6,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 6f;
 
+    [SerializeField] private bool waitForFightStart = true;
+
     [Header("Crouch")]
     [SerializeField]
     private float crouchMoveSpeed = 3f;
@@ -67,7 +69,7 @@ public class PlayerMovement : MonoBehaviour
         // =========================
         // MATCH NOT STARTED
         // =========================
-        if (FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false)
         {
             rb.linearVelocity =
                 Vector3.zero;
@@ -89,7 +91,7 @@ public class PlayerMovement : MonoBehaviour
         // =========================
         // MATCH NOT STARTED
         // =========================
-        if (FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false)
         {
             rb.linearVelocity =
                 Vector3.zero;
@@ -167,12 +169,10 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        Vector3 movement =
-            new Vector3(
-                moveInput.x,
-                0f,
-                0f
-            );
+        Vector3 movement = Vector3.ClampMagnitude(
+            new Vector3(moveInput.x, 0f, moveInput.y),
+            1f
+        );
 
         Vector3 velocity =
             rb.linearVelocity;
@@ -185,6 +185,9 @@ public class PlayerMovement : MonoBehaviour
 
         velocity.x =
             movement.x * currentSpeed;
+
+        velocity.z =
+            movement.z * currentSpeed;
 
         rb.linearVelocity = velocity;
     }
@@ -240,7 +243,7 @@ public class PlayerMovement : MonoBehaviour
     // =========================
     private void HandleDashInput()
     {
-        if (FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false)
             return;
 
         if (
@@ -250,6 +253,18 @@ public class PlayerMovement : MonoBehaviour
             isCrouching
         )
         {
+            return;
+        }
+
+        if (inputProvider.DashPressed)
+        {
+            Vector2 moveInput = inputProvider.MoveInput;
+            Vector3 dashDirection = new Vector3(moveInput.x, 0f, moveInput.y);
+
+            if (dashDirection.sqrMagnitude < 0.01f)
+                dashDirection = transform.forward;
+
+            StartCoroutine(DashCoroutine(dashDirection.normalized));
             return;
         }
 
@@ -285,7 +300,7 @@ public class PlayerMovement : MonoBehaviour
         )
         {
             StartCoroutine(
-                DashCoroutine(currentDirection)
+                DashCoroutine(new Vector3(currentDirection, 0f, 0f))
             );
         }
 
@@ -297,9 +312,9 @@ public class PlayerMovement : MonoBehaviour
     }
 
     private System.Collections.IEnumerator
-        DashCoroutine(float direction)
+        DashCoroutine(Vector3 direction)
     {
-        if (FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false)
         {
             yield break;
         }
@@ -328,11 +343,7 @@ public class PlayerMovement : MonoBehaviour
             }
 
             rb.linearVelocity =
-                new Vector3(
-                    direction * dashSpeed,
-                    rb.linearVelocity.y,
-                    0f
-                );
+                direction * dashSpeed + Vector3.up * rb.linearVelocity.y;
 
             timer += Time.deltaTime;
 
