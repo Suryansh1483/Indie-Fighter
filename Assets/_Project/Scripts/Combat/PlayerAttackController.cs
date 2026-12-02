@@ -1,672 +1,351 @@
-using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
-public class PlayerAttackController : MonoBehaviour
+public sealed class PlayerAttackController : MonoBehaviour
 {
-    [Header("References")]
-    [SerializeField] private Collider attackHitbox;
+    private enum AttackPhase { Idle, Startup, Active, Recovery }
 
-    private AttackHitbox attackHitboxScript;
+    [Header("Combat Data")]
+    [SerializeField] private CombatMoveSet moveSet;
+    [SerializeField] private Collider attackHitbox;
+    [SerializeField, Min(0f)] private float inputBufferTime = 0.2f;
 
     private Animator animator;
     private PlayerInputProvider inputProvider;
     private PlayerMovement movement;
     private PlayerStateMachine stateMachine;
-
-    private bool isAttacking;
-
-    // =========================
-    // INPUT BUFFER
-    // =========================
-    [Header("Input Buffer")]
-    [SerializeField]
-    private float inputBufferTime = 0.2f;
-
-    private float inputBufferTimer;
-
-    private string bufferedAttackTrigger = "";
-
-    private AttackHitbox.AttackType
-        bufferedAttackType;
-
-    // =========================
-    // CANCEL SYSTEM
-    // =========================
+    private AttackHitbox hitbox;
+    private BlockController blockController;
+    private Health health;
+    private HeatSystem heat;
+    private Coroutine attackRoutine;
+    private CombatAttackData currentAttack;
+    private AttackPhase phase;
+    private AttackHitbox.AttackType bufferedAttack;
+    private float bufferTimer;
     private bool canCancelAttack;
+    private readonly Dictionary<AttackHitbox.AttackType, float> cooldownExpiry =
+        new Dictionary<AttackHitbox.AttackType, float>();
 
-    [SerializeField]
-    private float cancelWindowTime = 0.15f;
-
-    public bool IsAttacking => isAttacking;
+    public bool IsAttacking => currentAttack != null;
+    public bool IsCounterVulnerable => IsAttacking &&
+        (phase == AttackPhase.Startup || phase == AttackPhase.Recovery) && !IsBlocking();
+    public int CurrentPriority => currentAttack != null ? currentAttack.priority : -1;
 
     private void Awake()
     {
-        animator =
-            GetComponent<Animator>();
+        animator = GetComponent<Animator>();
+        inputProvider = GetComponent<PlayerInputProvider>();
+        movement = GetComponent<PlayerMovement>();
+        stateMachine = GetComponent<PlayerStateMachine>();
+        blockController = GetComponent<BlockController>();
+        health = GetComponent<Health>();
+        heat = GetComponent<HeatSystem>();
 
-        inputProvider =
-            GetComponent<PlayerInputProvider>();
-
-        movement =
-            GetComponent<PlayerMovement>();
-
-        stateMachine =
-            GetComponent<PlayerStateMachine>();
-
-        attackHitboxScript =
-            attackHitbox.GetComponent<AttackHitbox>();
+        if (attackHitbox == null)
+        {
+            hitbox = GetComponentInChildren<AttackHitbox>();
+            if (hitbox != null)
+                attackHitbox = hitbox.GetComponent<Collider>();
+        }
+        else
+        {
+            hitbox = attackHitbox.GetComponent<AttackHitbox>();
+        }
     }
 
     private void Start()
     {
-        attackHitbox.enabled = false;
+        EndHitboxWindow();
     }
 
     private void Update()
     {
-        // =========================
-        // MATCH NOT STARTED
-        // =========================
-        if (FightUI.CanFight == false)
+        if (!FightUI.CanFight)
         {
-            isAttacking = false;
-
-            canCancelAttack = false;
-
-            bufferedAttackTrigger = "";
-
-            attackHitbox.enabled = false;
-
+            ResetAttackState();
             return;
         }
 
-        HandleCombat();
-
+        HandleCombatInput();
         HandleBufferedAttack();
-
-        HandleBlockState();
+        UpdateBlockPresentation();
     }
 
-    // =========================
-    // CANCEL RULES
-    // =========================
-    private bool CanCancelInto(
-        AttackHitbox.AttackType nextAttack
-    )
+    private void HandleCombatInput()
     {
-        AttackHitbox.AttackType current =
-            attackHitboxScript.CurrentAttackType;
+        if (!CanAcceptAttackInput())
+            return;
 
-        // PUNCH -> KICK
-        if (
-            (
-                current ==
-                AttackHitbox.AttackType.LeftPunch ||
-
-                current ==
-                AttackHitbox.AttackType.RightPunch
-            )
-            &&
-            (
-                nextAttack ==
-                AttackHitbox.AttackType.LeftKick ||
-
-                nextAttack ==
-                AttackHitbox.AttackType.RightKick ||
-
-                nextAttack ==
-                AttackHitbox.AttackType.Sweep
-            )
-        )
-        {
-            return true;
-        }
-
-        // KICK -> HEAVY
-        if (
-            (
-                current ==
-                AttackHitbox.AttackType.LeftKick ||
-
-                current ==
-                AttackHitbox.AttackType.RightKick ||
-
-                current ==
-                AttackHitbox.AttackType.Sweep
-            )
-            &&
-            nextAttack ==
-            AttackHitbox.AttackType.HeavyAttack
-        )
-        {
-            return true;
-        }
-
-        // HEAVY -> HEAT BURST
-        if (
-            current ==
-            AttackHitbox.AttackType.HeavyAttack
-            &&
-            nextAttack ==
-            AttackHitbox.AttackType.HeatBurst
-        )
-        {
-            return true;
-        }
-
-        return false;
+        AttackHitbox.AttackType? requested = ReadAttackInput();
+        if (requested.HasValue)
+            TryStartAttack(requested.Value);
     }
 
-    private void TryAttackCancel(
-        string triggerName,
-        AttackHitbox.AttackType attackType
-    )
+    private AttackHitbox.AttackType? ReadAttackInput()
     {
-        if (
-            canCancelAttack &&
-            CanCancelInto(attackType)
-        )
+        bool airborne = movement != null && movement.IsAirborne();
+        if (inputProvider.UltimatePressed)
+            return AttackHitbox.AttackType.Ultimate;
+        if (inputProvider.SpecialMovePressed)
+            return AttackHitbox.AttackType.SpecialMove;
+        if (inputProvider.HeatBurstPressed)
+            return AttackHitbox.AttackType.HeatBurst;
+        if (!airborne && inputProvider.ThrowPressed)
+            return AttackHitbox.AttackType.Throw;
+
+        if (airborne)
         {
-            StopAllCoroutines();
-
-            attackHitbox.enabled = false;
-
-            isAttacking = false;
-
-            canCancelAttack = false;
-
-            attackHitboxScript.CurrentAttackType =
-                attackType;
-
-            StartCoroutine(
-                PerformAttack(triggerName)
-            );
-
-            Debug.Log("ATTACK CANCEL!");
+            if (inputProvider.LeftPunchPressed || inputProvider.RightPunchPressed ||
+                inputProvider.HeavyPunchPressed || inputProvider.HeavyAttackPressed ||
+                inputProvider.LeftKickPressed || inputProvider.RightKickPressed)
+                return AttackHitbox.AttackType.AirAttack;
+            return null;
         }
+
+        if (inputProvider.HeavyPunchPressed)
+            return AttackHitbox.AttackType.HeavyPunch;
+        if (inputProvider.HeavyAttackPressed)
+            return AttackHitbox.AttackType.HeavyAttack;
+        if (inputProvider.LeftKickPressed || inputProvider.RightKickPressed)
+        {
+            if (movement != null && movement.IsCrouching())
+                return AttackHitbox.AttackType.Sweep;
+            return inputProvider.LeftKickPressed
+                ? AttackHitbox.AttackType.LeftKick
+                : AttackHitbox.AttackType.RightKick;
+        }
+        if (inputProvider.LeftPunchPressed)
+            return AttackHitbox.AttackType.LeftPunch;
+        if (inputProvider.RightPunchPressed)
+            return AttackHitbox.AttackType.RightPunch;
+
+        return null;
     }
 
-    // =========================
-    // INPUT BUFFER
-    // =========================
+    private bool CanAcceptAttackInput()
+    {
+        return inputProvider != null && health != null && !health.IsDepleted &&
+               (movement == null || (!movement.IsInHitstun() && !movement.IsKnockedDown())) &&
+               (blockController == null || !blockController.IsAttackLocked) &&
+               !IsBlocking();
+    }
+
+    private void TryStartAttack(AttackHitbox.AttackType type, bool fromBuffer = false)
+    {
+        if (IsAttacking)
+        {
+            if (canCancelAttack && currentAttack.cancelInto.Contains(type))
+            {
+                StopAttack();
+                BeginAttack(type);
+            }
+            else if (!fromBuffer)
+            {
+                bufferedAttack = type;
+                bufferTimer = inputBufferTime;
+            }
+            return;
+        }
+
+        BeginAttack(type);
+    }
+
+    private void BeginAttack(AttackHitbox.AttackType type)
+    {
+        CombatAttackData attack = moveSet != null ? moveSet.Find(type) : null;
+        if (attack == null || !CanUseAttack(attack))
+            return;
+
+        if (attack.heatCost > 0 && (heat == null || !heat.TrySpendHeat(attack.heatCost)))
+            return;
+        if (attack.heatDurationSeconds > 0f && heat != null)
+            heat.ActivateHeat(attack.heatDurationSeconds, attack.heatDamageMultiplier);
+
+        if (attack.cooldownSeconds > 0f)
+            cooldownExpiry[type] = Time.time + attack.cooldownSeconds;
+
+        currentAttack = attack;
+        canCancelAttack = false;
+        attackRoutine = StartCoroutine(ExecuteAttack(attack));
+        PlayAttackAudio(type);
+    }
+
+    private bool CanUseAttack(CombatAttackData attack)
+    {
+        if (movement != null && movement.IsAirborne() && !attack.canUseWhileAirborne)
+            return false;
+        if (attack.requiresLowHealth && (health == null || health.GetCurrentHealth() > attack.healthThreshold))
+            return false;
+        return !cooldownExpiry.TryGetValue(attack.attackType, out float expiry) || Time.time >= expiry;
+    }
+
+    private IEnumerator ExecuteAttack(CombatAttackData attack)
+    {
+        phase = AttackPhase.Startup;
+        if (stateMachine != null)
+            stateMachine.ChangeState(PlayerState.Attacking);
+        if (animator != null && !string.IsNullOrEmpty(attack.animationTrigger))
+            animator.SetTrigger(attack.animationTrigger);
+        SpawnAttackEffect(attack);
+
+        if (attack.startupSeconds > 0f)
+            yield return new WaitForSeconds(attack.startupSeconds);
+        if (currentAttack != attack)
+            yield break;
+
+        phase = AttackPhase.Active;
+        if (hitbox != null)
+        {
+            hitbox.BeginAttack(attack, this);
+            hitbox.SetActive(true);
+        }
+        else if (attackHitbox != null)
+        {
+            attackHitbox.enabled = true;
+        }
+
+        if (attack.activeSeconds > 0f)
+            yield return new WaitForSeconds(attack.activeSeconds);
+        if (currentAttack != attack)
+            yield break;
+
+        EndHitboxWindow();
+        phase = AttackPhase.Recovery;
+        canCancelAttack = attack.cancelWindowSeconds > 0f;
+        float cancelDuration = Mathf.Min(attack.cancelWindowSeconds, attack.recoverySeconds);
+        if (cancelDuration > 0f)
+            yield return new WaitForSeconds(cancelDuration);
+        if (currentAttack != attack)
+            yield break;
+
+        canCancelAttack = false;
+        float remainingRecovery = Mathf.Max(0f, attack.recoverySeconds - cancelDuration);
+        if (remainingRecovery > 0f)
+            yield return new WaitForSeconds(remainingRecovery);
+        if (currentAttack == attack)
+            FinishAttack();
+    }
+
     private void HandleBufferedAttack()
     {
-        if (FightUI.CanFight == false)
-        {
-            bufferedAttackTrigger = "";
+        if (bufferTimer <= 0f)
             return;
+        bufferTimer -= Time.deltaTime;
+        if (!IsAttacking && bufferTimer > 0f && CanAcceptAttackInput())
+        {
+            AttackHitbox.AttackType type = bufferedAttack;
+            bufferTimer = 0f;
+            TryStartAttack(type, true);
         }
+    }
 
-        if (bufferedAttackTrigger == "")
+    private void StopAttack()
+    {
+        if (attackRoutine != null)
+            StopCoroutine(attackRoutine);
+        EndHitboxWindow();
+        currentAttack = null;
+        attackRoutine = null;
+        phase = AttackPhase.Idle;
+        canCancelAttack = false;
+    }
+
+    private void FinishAttack()
+    {
+        EndHitboxWindow();
+        currentAttack = null;
+        attackRoutine = null;
+        phase = AttackPhase.Idle;
+        canCancelAttack = false;
+        if (stateMachine != null && stateMachine.IsState(PlayerState.Attacking))
+            stateMachine.ChangeState(PlayerState.Idle);
+    }
+
+    private void EndHitboxWindow()
+    {
+        if (hitbox != null)
+            hitbox.EndAttack();
+        if (attackHitbox != null)
+            attackHitbox.enabled = false;
+    }
+
+    private void ResetAttackState()
+    {
+        if (IsAttacking)
+            StopAttack();
+        bufferedAttack = default;
+        bufferTimer = 0f;
+        canCancelAttack = false;
+    }
+
+    public void InterruptByAttack(int incomingPriority)
+    {
+        if (!IsAttacking || (phase == AttackPhase.Active && incomingPriority <= currentAttack.priority))
             return;
+        StopAttack();
+    }
 
-        if (isAttacking)
-        {
-            inputBufferTimer -= Time.deltaTime;
+    public bool IsBlocking()
+    {
+        return blockController != null ? blockController.IsBlocking :
+               inputProvider != null && inputProvider.BlockHeld;
+    }
 
-            if (inputBufferTimer <= 0f)
-            {
-                bufferedAttackTrigger = "";
-            }
+    public void ResetForRound()
+    {
+        StopAttack();
+        cooldownExpiry.Clear();
+        bufferTimer = 0f;
+        bufferedAttack = default;
+    }
 
+    private void UpdateBlockPresentation()
+    {
+        bool blocking = IsBlocking();
+        if (animator != null)
+            animator.SetBool("IsBlocking", blocking);
+        if (blocking && !IsAttacking && stateMachine != null)
+            stateMachine.ChangeState(PlayerState.Blocking);
+    }
+
+    private void SpawnAttackEffect(CombatAttackData attack)
+    {
+        if (attack.attackVfxPrefab == null)
             return;
-        }
-
-        attackHitboxScript.CurrentAttackType =
-            bufferedAttackType;
-
-        StartCoroutine(
-            PerformAttack(
-                bufferedAttackTrigger
-            )
-        );
-
-        bufferedAttackTrigger = "";
+        GameObject effect = Instantiate(attack.attackVfxPrefab, transform.position + transform.forward, transform.rotation);
+        Destroy(effect, 3f);
     }
 
-    private void BufferAttack(
-        string triggerName,
-        AttackHitbox.AttackType attackType
-    )
-    {
-        bufferedAttackTrigger =
-            triggerName;
-
-        bufferedAttackType =
-            attackType;
-
-        inputBufferTimer =
-            inputBufferTime;
-    }
-
-    // =========================
-    // FRAME DATA
-    // =========================
-    private float GetStartupFrames()
-    {
-        switch (
-            attackHitboxScript.CurrentAttackType
-        )
-        {
-            case AttackHitbox.AttackType.LeftPunch:
-                return 0.05f;
-
-            case AttackHitbox.AttackType.RightPunch:
-                return 0.07f;
-
-            case AttackHitbox.AttackType.LeftKick:
-                return 0.1f;
-
-            case AttackHitbox.AttackType.RightKick:
-                return 0.12f;
-
-            case AttackHitbox.AttackType.HeavyAttack:
-                return 0.2f;
-
-            case AttackHitbox.AttackType.Sweep:
-                return 0.18f;
-
-            case AttackHitbox.AttackType.Throw:
-                return 0.1f;
-
-            case AttackHitbox.AttackType.HeatBurst:
-                return 0.15f;
-
-            case AttackHitbox.AttackType.SpecialMove:
-                return 0.25f;
-        }
-
-        return 0.1f;
-    }
-
-    private float GetActiveFrames()
-    {
-        switch (
-            attackHitboxScript.CurrentAttackType
-        )
-        {
-            case AttackHitbox.AttackType.LeftPunch:
-                return 0.08f;
-
-            case AttackHitbox.AttackType.RightPunch:
-                return 0.1f;
-
-            case AttackHitbox.AttackType.LeftKick:
-                return 0.12f;
-
-            case AttackHitbox.AttackType.RightKick:
-                return 0.15f;
-
-            case AttackHitbox.AttackType.HeavyAttack:
-                return 0.2f;
-
-            case AttackHitbox.AttackType.Sweep:
-                return 0.18f;
-
-            case AttackHitbox.AttackType.Throw:
-                return 0.1f;
-
-            case AttackHitbox.AttackType.HeatBurst:
-                return 0.2f;
-
-            case AttackHitbox.AttackType.SpecialMove:
-                return 0.3f;
-        }
-
-        return 0.1f;
-    }
-
-    private float GetRecoveryFrames()
-    {
-        switch (
-            attackHitboxScript.CurrentAttackType
-        )
-        {
-            case AttackHitbox.AttackType.LeftPunch:
-                return 0.15f;
-
-            case AttackHitbox.AttackType.RightPunch:
-                return 0.18f;
-
-            case AttackHitbox.AttackType.LeftKick:
-                return 0.25f;
-
-            case AttackHitbox.AttackType.RightKick:
-                return 0.3f;
-
-            case AttackHitbox.AttackType.HeavyAttack:
-                return 0.5f;
-
-            case AttackHitbox.AttackType.Sweep:
-                return 0.6f;
-
-            case AttackHitbox.AttackType.Throw:
-                return 0.4f;
-
-            case AttackHitbox.AttackType.HeatBurst:
-                return 0.5f;
-
-            case AttackHitbox.AttackType.SpecialMove:
-                return 0.8f;
-        }
-
-        return 0.2f;
-    }
-
-    // =========================
-    // BLOCK STATE
-    // =========================
-    private void HandleBlockState()
-    {
-        animator.SetBool(
-            "IsBlocking",
-            inputProvider.BlockHeld
-        );
-
-        if (stateMachine == null)
-            return;
-
-        if (isAttacking)
-            return;
-
-        if (inputProvider.BlockHeld)
-        {
-            stateMachine.ChangeState(
-                PlayerState.Blocking
-            );
-        }
-        else
-        {
-            stateMachine.ChangeState(
-                PlayerState.Idle
-            );
-        }
-    }
-
-    private void HandleCombat()
-    {
-        if (
-            movement != null &&
-            (
-                movement.IsInHitstun() ||
-                movement.IsKnockedDown()
-            )
-        )
-        {
-            return;
-        }
-
-        // LEFT PUNCH
-        if (inputProvider.LeftPunchPressed)
-        {
-            HandleAttack(
-                "LeftPunch",
-                AttackHitbox.AttackType.LeftPunch,
-                AudioType.Punch
-            );
-        }
-
-        // RIGHT PUNCH
-        else if (inputProvider.RightPunchPressed)
-        {
-            HandleAttack(
-                "RightPunch",
-                AttackHitbox.AttackType.RightPunch,
-                AudioType.Punch
-            );
-        }
-
-        // LEFT KICK / SWEEP
-        else if (inputProvider.LeftKickPressed)
-        {
-            AttackHitbox.AttackType attackType =
-                movement.IsCrouching()
-                ? AttackHitbox.AttackType.Sweep
-                : AttackHitbox.AttackType.LeftKick;
-
-            string trigger =
-                movement.IsCrouching()
-                ? "Sweep"
-                : "LeftKick";
-
-            HandleAttack(
-                trigger,
-                attackType,
-                AudioType.Kick
-            );
-        }
-
-        // RIGHT KICK / SWEEP
-        else if (inputProvider.RightKickPressed)
-        {
-            AttackHitbox.AttackType attackType =
-                movement.IsCrouching()
-                ? AttackHitbox.AttackType.Sweep
-                : AttackHitbox.AttackType.RightKick;
-
-            string trigger =
-                movement.IsCrouching()
-                ? "Sweep"
-                : "RightKick";
-
-            HandleAttack(
-                trigger,
-                attackType,
-                AudioType.Kick
-            );
-        }
-
-        // HEAVY
-        else if (inputProvider.HeavyAttackPressed)
-        {
-            HandleAttack(
-                "HeavyAttack",
-                AttackHitbox.AttackType.HeavyAttack,
-                AudioType.Heavy
-            );
-        }
-
-        // THROW
-        else if (inputProvider.ThrowPressed)
-        {
-            HandleAttack(
-                "Throw",
-                AttackHitbox.AttackType.Throw,
-                AudioType.Heavy
-            );
-        }
-
-        // HEAT BURST
-        else if (inputProvider.HeatBurstPressed)
-        {
-            HeatSystem heat =
-                GetComponent<HeatSystem>();
-
-            if (
-                heat != null &&
-                heat.CanUseHeatBurst()
-            )
-            {
-                heat.ConsumeHeat();
-
-                HandleAttack(
-                    "HeatBurst",
-                    AttackHitbox.AttackType.HeatBurst,
-                    AudioType.Heat
-                );
-            }
-        }
-
-        // SPECIAL MOVE
-        else if (inputProvider.SpecialMovePressed)
-        {
-            Health health =
-                GetComponent<Health>();
-
-            if (
-                health != null &&
-                health.GetCurrentHealth() <= 40
-            )
-            {
-                HandleAttack(
-                    "SpecialMove",
-                    AttackHitbox.AttackType.SpecialMove,
-                    AudioType.Special
-                );
-            }
-        }
-    }
-
-    // =========================
-    // GENERIC ATTACK HANDLER
-    // =========================
-    private void HandleAttack(
-        string trigger,
-        AttackHitbox.AttackType attackType,
-        AudioType audioType
-    )
-    {
-        TryAttackCancel(
-            trigger,
-            attackType
-        );
-
-        if (isAttacking)
-        {
-            BufferAttack(
-                trigger,
-                attackType
-            );
-
-            return;
-        }
-
-        attackHitboxScript.CurrentAttackType =
-            attackType;
-
-        StartCoroutine(
-            PerformAttack(trigger)
-        );
-
-        PlayAttackAudio(audioType);
-    }
-
-    // =========================
-    // AUDIO
-    // =========================
-    private enum AudioType
-    {
-        Punch,
-        Kick,
-        Heavy,
-        Heat,
-        Special
-    }
-
-    private void PlayAttackAudio(
-        AudioType type
-    )
+    private void PlayAttackAudio(AttackHitbox.AttackType type)
     {
         if (AudioManager.Instance == null)
             return;
 
         switch (type)
         {
-            case AudioType.Punch:
+            case AttackHitbox.AttackType.LeftPunch:
+            case AttackHitbox.AttackType.RightPunch:
+            case AttackHitbox.AttackType.HeavyPunch:
+            case AttackHitbox.AttackType.AirAttack:
                 AudioManager.Instance.PlayPunch();
                 break;
-
-            case AudioType.Kick:
+            case AttackHitbox.AttackType.LeftKick:
+            case AttackHitbox.AttackType.RightKick:
+            case AttackHitbox.AttackType.Sweep:
                 AudioManager.Instance.PlayKick();
                 break;
-
-            case AudioType.Heavy:
-                AudioManager.Instance.PlayHeavy();
-                break;
-
-            case AudioType.Heat:
+            case AttackHitbox.AttackType.HeatBurst:
                 AudioManager.Instance.PlayHeatBurst();
                 break;
-
-            case AudioType.Special:
+            case AttackHitbox.AttackType.SpecialMove:
+            case AttackHitbox.AttackType.Ultimate:
                 AudioManager.Instance.PlaySpecialMove();
                 break;
+            default:
+                AudioManager.Instance.PlayHeavy();
+                break;
         }
-    }
-
-    private IEnumerator PerformAttack(
-        string triggerName
-    )
-    {
-        if (FightUI.CanFight == false)
-        {
-            yield break;
-        }
-
-        isAttacking = true;
-
-        canCancelAttack = false;
-
-        if (stateMachine != null)
-        {
-            stateMachine.ChangeState(
-                PlayerState.Attacking
-            );
-        }
-
-        attackHitbox.enabled = false;
-
-        animator.SetTrigger(triggerName);
-
-        // STARTUP
-        yield return new WaitForSeconds(
-            GetStartupFrames()
-        );
-
-        if (FightUI.CanFight == false)
-        {
-            attackHitbox.enabled = false;
-
-            isAttacking = false;
-
-            yield break;
-        }
-
-        // ACTIVE
-        attackHitbox.enabled = true;
-
-        yield return new WaitForSeconds(
-            GetActiveFrames()
-        );
-
-        attackHitbox.enabled = false;
-
-        // CANCEL WINDOW
-        canCancelAttack = true;
-
-        yield return new WaitForSeconds(
-            cancelWindowTime
-        );
-
-        canCancelAttack = false;
-
-        // RECOVERY
-        yield return new WaitForSeconds(
-            GetRecoveryFrames()
-        );
-
-        isAttacking = false;
-
-        if (stateMachine != null)
-        {
-            stateMachine.ChangeState(
-                PlayerState.Idle
-            );
-        }
-    }
-
-    public bool IsBlocking()
-    {
-        return inputProvider.BlockHeld;
     }
 }

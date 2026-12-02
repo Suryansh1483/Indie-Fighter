@@ -1,98 +1,42 @@
 using UnityEngine;
-using System.Collections;
 
-public class HitReactionController :
-    MonoBehaviour
+public sealed class HitReactionController : MonoBehaviour
 {
-    private PlayerStateMachine
-        stateMachine;
+    private Animator animator;
 
     private void Awake()
     {
-        stateMachine =
-            GetComponent<
-                PlayerStateMachine>();
+        animator = GetComponent<Animator>();
     }
 
-    public void PlayReaction(
-        AttackHitbox.AttackType
-            attackType,
-        float duration
-    )
+    public void PlayReaction(HitReactionType reaction, string trigger)
     {
-        if (stateMachine == null)
+        if (animator == null)
             return;
 
-        StopAllCoroutines();
-
-        switch (attackType)
-        {
-            case AttackHitbox
-                .AttackType.LeftPunch:
-
-            case AttackHitbox
-                .AttackType.RightPunch:
-
-                StartCoroutine(
-                    ReactionCoroutine(
-                        PlayerState.LightHit,
-                        duration
-                    )
-                );
-
-                break;
-
-            case AttackHitbox
-                .AttackType.LeftKick:
-
-            case AttackHitbox
-                .AttackType.RightKick:
-
-            case AttackHitbox
-                .AttackType.HeavyAttack:
-
-                StartCoroutine(
-                    ReactionCoroutine(
-                        PlayerState.HeavyHit,
-                        duration
-                    )
-                );
-
-                break;
-
-            case AttackHitbox
-                .AttackType.HeatBurst:
-
-            case AttackHitbox
-                .AttackType.SpecialMove:
-
-                StartCoroutine(
-                    ReactionCoroutine(
-                        PlayerState.LaunchHit,
-                        duration
-                    )
-                );
-
-                break;
-        }
+        if (!string.IsNullOrWhiteSpace(trigger))
+            animator.SetTrigger(trigger);
     }
 
-    private IEnumerator
-        ReactionCoroutine(
-            PlayerState reactionState,
-            float duration
-        )
+    public void PlayBlockReaction()
     {
-        stateMachine.ChangeState(
-            reactionState
-        );
+        if (animator != null)
+            animator.SetTrigger("HitReaction");
+    }
 
-        yield return new WaitForSeconds(
-            duration
-        );
-
-        stateMachine.ChangeState(
-            PlayerState.Idle
-        );
+    public void PlayReaction(AttackHitbox.AttackType attackType, float duration)
+    {
+        HitReactionType reaction = attackType switch
+        {
+            AttackHitbox.AttackType.HeavyAttack or
+            AttackHitbox.AttackType.HeavyPunch => HitReactionType.Heavy,
+            AttackHitbox.AttackType.HeatBurst or
+            AttackHitbox.AttackType.SpecialMove or
+            AttackHitbox.AttackType.Ultimate => HitReactionType.Launch,
+            AttackHitbox.AttackType.Throw or
+            AttackHitbox.AttackType.Sweep => HitReactionType.Knockdown,
+            _ => HitReactionType.Light
+        };
+        PlayReaction(reaction, "HitReaction");
     }
 }

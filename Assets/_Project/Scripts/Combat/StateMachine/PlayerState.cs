@@ -12,5 +12,7 @@ public enum PlayerState
     Crouching,
     LightHit,
     HeavyHit,
-    LaunchHit
+    LaunchHit,
+    Blockstun,
+    GuardBroken
 }

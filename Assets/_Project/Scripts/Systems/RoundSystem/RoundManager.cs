@@ -233,14 +233,8 @@ public class RoundManager : MonoBehaviour
         ResetPhysics(player1);
         ResetPhysics(player2);
 
-        // RESET HEALTH
-        player1Health.ResetHealth();
-
-        player2Health.ResetHealth();
-
-        // RESET HEAT
-        ResetHeat(player1);
-        ResetHeat(player2);
+        ResetFighter(player1, player1Health);
+        ResetFighter(player2, player2Health);
 
         Debug.Log(
             "NEW ROUND START"
@@ -267,19 +261,38 @@ public class RoundManager : MonoBehaviour
         }
     }
 
-    // =========================
-    // RESET HEAT
-    // =========================
-    private void ResetHeat(
-        Transform player
-    )
+    private void ResetFighter(Transform player, Health health)
     {
+        if (health != null)
+            health.ResetHealth();
+
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        if (movement != null)
+            movement.ResetCombatState();
+
+        PlayerAttackController attacks = player.GetComponent<PlayerAttackController>();
+        if (attacks != null)
+            attacks.ResetForRound();
+
+        BlockController block = player.GetComponent<BlockController>();
+        if (block != null)
+            block.ResetForRound();
+
         HeatSystem heat =
             player.GetComponent<HeatSystem>();
-
         if (heat != null)
-        {
             heat.ResetHeat();
-        }
+
+        ComboCounter combo = player.GetComponent<ComboCounter>();
+        if (combo != null)
+            combo.ResetForRound();
+
+        ComboDamageSystem scaling = player.GetComponent<ComboDamageSystem>();
+        if (scaling != null)
+            scaling.ResetCombo();
+
+        JuggleSystem juggle = player.GetComponent<JuggleSystem>();
+        if (juggle != null)
+            juggle.ResetJuggle();
     }
 }

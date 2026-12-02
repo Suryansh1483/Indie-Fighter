@@ -1,44 +1,28 @@
 using UnityEngine;
 
-public class JuggleSystem : MonoBehaviour
+public sealed class JuggleSystem : MonoBehaviour
 {
-    [Header("Juggle")]
-    [SerializeField]
-    private int maxJuggleHits = 5;
-
-    [SerializeField]
-    private float gravityMultiplier = 1.2f;
+    [SerializeField, Min(1)] private int maxJuggleHits = 5;
+    [SerializeField, Min(0f)] private float gravityMultiplier = 1.2f;
 
     private int currentJuggleHits;
 
-    public void RegisterJuggleHit()
+    public bool RegisterJuggleHit()
     {
+        if (!CanContinueJuggle())
+            return false;
+
         currentJuggleHits++;
+        return true;
     }
 
-    public bool CanContinueJuggle()
-    {
-        return currentJuggleHits <
-               maxJuggleHits;
-    }
+    public bool CanContinueJuggle() => currentJuggleHits < Mathf.Max(1, maxJuggleHits);
 
     public float GetGravityScale()
     {
-        return 1f +
-            (
-                currentJuggleHits *
-                gravityMultiplier *
-                0.1f
-            );
+        return Mathf.Clamp(1f + currentJuggleHits * gravityMultiplier * 0.1f, 1f, 2.5f);
     }
 
-    public void ResetJuggle()
-    {
-        currentJuggleHits = 0;
-    }
-
-    public int GetJuggleHits()
-    {
-        return currentJuggleHits;
-    }
+    public void ResetJuggle() => currentJuggleHits = 0;
+    public int GetJuggleHits() => currentJuggleHits;
 }

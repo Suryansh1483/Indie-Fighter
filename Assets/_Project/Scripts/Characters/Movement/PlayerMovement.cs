@@ -35,18 +35,24 @@ public class PlayerMovement : MonoBehaviour
     private bool isInHitstun;
     private bool isKnockedDown;
     private bool isCinematicKO;
+    private bool isKnockbackActive;
+    private PlayerState hitstunState = PlayerState.Hitstun;
+    private float hitstunEndsAt;
+    private float knockdownEndsAt;
+    private Coroutine hitstunRoutine;
+    private Coroutine knockdownRoutine;
+    private Coroutine knockbackRoutine;
+    private Coroutine koRoutine;
 
     private Rigidbody rb;
     private PlayerInputProvider inputProvider;
     private PlayerStateMachine stateMachine;
+    private BlockController blockController;
 
     private bool isGrounded = true;
 
     // AIR SYSTEM
     private bool isAirborne;
-
-    // JUGGLE SYSTEM
-    private int juggleCount;
 
     private JuggleSystem juggleSystem;
 
@@ -62,6 +68,9 @@ public class PlayerMovement : MonoBehaviour
 
         juggleSystem =
             GetComponent<JuggleSystem>();
+
+        blockController =
+            GetComponent<BlockController>();
     }
 
     private void FixedUpdate()
@@ -69,7 +78,7 @@ public class PlayerMovement : MonoBehaviour
         // =========================
         // MATCH NOT STARTED
         // =========================
-        if (waitForFightStart && FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false && !isCinematicKO)
         {
             rb.linearVelocity =
                 Vector3.zero;
@@ -91,7 +100,7 @@ public class PlayerMovement : MonoBehaviour
         // =========================
         // MATCH NOT STARTED
         // =========================
-        if (waitForFightStart && FightUI.CanFight == false)
+        if (waitForFightStart && FightUI.CanFight == false && !isCinematicKO)
         {
             rb.linearVelocity =
                 Vector3.zero;
@@ -114,11 +123,11 @@ public class PlayerMovement : MonoBehaviour
         if (
             isInHitstun ||
             isKnockedDown ||
-            isCinematicKO
+            isCinematicKO ||
+            (blockController != null && blockController.IsAttackLocked)
         )
         {
-            // KEEP AIR MOMENTUM
-            if (!isAirborne)
+            if (!isAirborne && !isKnockbackActive)
             {
                 rb.linearVelocity =
                     new Vector3(
@@ -197,7 +206,10 @@ public class PlayerMovement : MonoBehaviour
         if (
             inputProvider.JumpPressed &&
             isGrounded &&
+            !isInHitstun &&
             !isKnockedDown &&
+            !isCinematicKO &&
+            (blockController == null || !blockController.IsAttackLocked) &&
             !isDashing &&
             !isCrouching
         )
@@ -226,6 +238,8 @@ public class PlayerMovement : MonoBehaviour
         if (
             isInHitstun ||
             isKnockedDown ||
+            isCinematicKO ||
+            (blockController != null && blockController.IsAttackLocked) ||
             isDashing ||
             isAirborne
         )
@@ -250,6 +264,8 @@ public class PlayerMovement : MonoBehaviour
             isDashing ||
             isInHitstun ||
             isKnockedDown ||
+            isCinematicKO ||
+            (blockController != null && blockController.IsAttackLocked) ||
             isCrouching
         )
         {
@@ -332,7 +348,7 @@ public class PlayerMovement : MonoBehaviour
 
         while (timer < dashDuration)
         {
-            if (FightUI.CanFight == false)
+            if (waitForFightStart && FightUI.CanFight == false)
             {
                 rb.linearVelocity =
                     Vector3.zero;
@@ -446,11 +462,6 @@ public class PlayerMovement : MonoBehaviour
             isGrounded = true;
 
             ResetJuggle();
-
-            if (juggleSystem != null)
-            {
-                juggleSystem.ResetJuggle();
-            }
         }
     }
 
@@ -461,35 +472,43 @@ public class PlayerMovement : MonoBehaviour
         float duration
     )
     {
-        if (!gameObject.activeInHierarchy)
-            return;
-
-        StopCoroutine(
-            nameof(HitstunCoroutine)
-        );
-
-        StartCoroutine(
-            HitstunCoroutine(duration)
-        );
+        ApplyHitstun(duration, HitReactionType.Light);
     }
 
-    private System.Collections.IEnumerator
-        HitstunCoroutine(float duration)
+    public void ApplyHitstun(
+        float duration,
+        HitReactionType reaction
+    )
     {
-        isInHitstun = true;
+        if (!gameObject.activeInHierarchy || duration <= 0f)
+            return;
 
-        if (stateMachine != null)
+        hitstunState = reaction switch
         {
-            stateMachine.ChangeState(
-                PlayerState.Hitstun
-            );
-        }
+            HitReactionType.Heavy => PlayerState.HeavyHit,
+            HitReactionType.Launch => PlayerState.LaunchHit,
+            HitReactionType.Knockdown => PlayerState.KnockedDown,
+            _ => PlayerState.LightHit
+        };
 
-        yield return new WaitForSeconds(
-            duration
-        );
+        hitstunEndsAt = Mathf.Max(hitstunEndsAt, Time.time + duration);
+        if (hitstunRoutine != null)
+            StopCoroutine(hitstunRoutine);
+        isInHitstun = true;
+        hitstunRoutine = StartCoroutine(HitstunCoroutine());
+    }
+
+    private System.Collections.IEnumerator HitstunCoroutine()
+    {
+        if (stateMachine != null)
+            stateMachine.ChangeState(hitstunState);
+
+        while (Time.time < hitstunEndsAt)
+            yield return null;
 
         isInHitstun = false;
+        hitstunState = PlayerState.Hitstun;
+        hitstunRoutine = null;
 
         if (
             stateMachine != null &&
@@ -519,22 +538,22 @@ public class PlayerMovement : MonoBehaviour
 
     public void AddJuggleHit()
     {
-        juggleCount++;
+        if (juggleSystem != null)
+            juggleSystem.RegisterJuggleHit();
     }
 
     public int GetJuggleCount()
     {
-        return juggleCount;
+        return juggleSystem != null ? juggleSystem.GetJuggleHits() : 0;
     }
 
     public void ResetJuggle()
     {
-        juggleCount = 0;
+        if (juggleSystem != null)
+            juggleSystem.ResetJuggle();
     }
 
-    public void ApplyKnockback(
-        Vector3 force
-    )
+    public void ApplyKnockback(Vector3 force, float controlLockDuration = 0.18f)
     {
         rb.linearVelocity =
             Vector3.zero;
@@ -548,6 +567,20 @@ public class PlayerMovement : MonoBehaviour
             force,
             ForceMode.Impulse
         );
+
+        if (knockbackRoutine != null)
+            StopCoroutine(knockbackRoutine);
+        isKnockbackActive = controlLockDuration > 0f;
+        knockbackRoutine = isKnockbackActive
+            ? StartCoroutine(KnockbackWindow(controlLockDuration))
+            : null;
+    }
+
+    private System.Collections.IEnumerator KnockbackWindow(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        isKnockbackActive = false;
+        knockbackRoutine = null;
     }
 
     public void ApplyKnockdown(
@@ -557,49 +590,26 @@ public class PlayerMovement : MonoBehaviour
         if (!gameObject.activeInHierarchy)
             return;
 
-        StopCoroutine(
-            nameof(KnockdownCoroutine)
-        );
-
-        StartCoroutine(
-            KnockdownCoroutine(duration)
-        );
+        knockdownEndsAt = Mathf.Max(knockdownEndsAt, Time.time + Mathf.Max(0f, duration));
+        if (knockdownRoutine != null)
+            StopCoroutine(knockdownRoutine);
+        isKnockedDown = true;
+        knockdownRoutine = StartCoroutine(KnockdownCoroutine());
     }
 
-    private System.Collections.IEnumerator
-        KnockdownCoroutine(float duration)
+    private System.Collections.IEnumerator KnockdownCoroutine()
     {
-        isKnockedDown = true;
-
         if (stateMachine != null)
-        {
-            stateMachine.ChangeState(
-                PlayerState.KnockedDown
-            );
-        }
+            stateMachine.ChangeState(PlayerState.KnockedDown);
 
-        Debug.Log(
-            gameObject.name +
-            " KNOCKED DOWN"
-        );
-
-        yield return new WaitForSeconds(
-            duration
-        );
+        while (Time.time < knockdownEndsAt)
+            yield return null;
 
         isKnockedDown = false;
+        knockdownRoutine = null;
 
         if (stateMachine != null)
-        {
-            stateMachine.ChangeState(
-                PlayerState.Idle
-            );
-        }
-
-        Debug.Log(
-            gameObject.name +
-            " RECOVERED"
-        );
+            stateMachine.ChangeState(PlayerState.Idle);
     }
 
     public bool IsKnockedDown()
@@ -624,9 +634,9 @@ public class PlayerMovement : MonoBehaviour
         if (!gameObject.activeInHierarchy)
             return;
 
-        StartCoroutine(
-            CinematicKORoutine(duration)
-        );
+        if (koRoutine != null)
+            StopCoroutine(koRoutine);
+        koRoutine = StartCoroutine(CinematicKORoutine(duration));
     }
 
     private System.Collections.IEnumerator
@@ -641,5 +651,36 @@ public class PlayerMovement : MonoBehaviour
         );
 
         isCinematicKO = false;
+        koRoutine = null;
+    }
+
+    public void ResetCombatState()
+    {
+        StopAllCoroutines();
+        hitstunRoutine = null;
+        knockdownRoutine = null;
+        knockbackRoutine = null;
+        koRoutine = null;
+        hitstunEndsAt = 0f;
+        knockdownEndsAt = 0f;
+        isInHitstun = false;
+        hitstunState = PlayerState.Hitstun;
+        isKnockedDown = false;
+        isCinematicKO = false;
+        isKnockbackActive = false;
+        isDashing = false;
+        isCrouching = false;
+        isAirborne = false;
+        isGrounded = true;
+        tapReleased = true;
+        lastTapDirection = 0;
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+        if (stateMachine != null)
+            stateMachine.ChangeState(PlayerState.Idle);
+        ResetJuggle();
     }
 }

@@ -1,9 +1,17 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 public class PlayerInputProvider : MonoBehaviour
 {
+    public enum DeviceMode { Keyboard, Gamepad }
+
+    [SerializeField, Range(0, 1)] private int playerIndex;
+    [SerializeField] private DeviceMode deviceMode = DeviceMode.Keyboard;
+    [SerializeField, Min(0)] private int gamepadIndex;
+
     private FightInputActions inputActions;
+    private InputAction heavyPunchAction;
 
     // =========================
     // MOVEMENT
@@ -68,6 +76,8 @@ public class PlayerInputProvider : MonoBehaviour
         private set;
     }
 
+    public bool HeavyPunchPressed { get; private set; }
+
     public bool HeatBurstPressed
     {
         get;
@@ -101,13 +111,13 @@ public class PlayerInputProvider : MonoBehaviour
     {
         inputActions =
             new FightInputActions();
+        heavyPunchAction = inputActions.asset.FindAction("Gameplay/HeavyPunch", true);
     }
 
     private void OnEnable()
     {
         if (!callbacksRegistered)
         {
-
         // =========================
         // MOVE
         // =========================
@@ -208,6 +218,11 @@ public class PlayerInputProvider : MonoBehaviour
             HeavyAttackPressed = true;
         };
 
+        heavyPunchAction.performed += ctx =>
+        {
+            HeavyPunchPressed = true;
+        };
+
         // =========================
         // HEAT BURST
         // =========================
@@ -235,11 +250,14 @@ public class PlayerInputProvider : MonoBehaviour
             callbacksRegistered = true;
         }
 
+        InputSystem.onDeviceChange += OnDeviceChange;
+        ApplyDeviceFilter();
         inputActions.Enable();
     }
 
     private void OnDisable()
     {
+        InputSystem.onDeviceChange -= OnDeviceChange;
         inputActions.Disable();
         MoveInput = Vector2.zero;
         BlockHeld = false;
@@ -250,6 +268,34 @@ public class PlayerInputProvider : MonoBehaviour
     private void OnDestroy()
     {
         inputActions.Dispose();
+    }
+
+    private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+    {
+        if (deviceMode == DeviceMode.Gamepad &&
+            (change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected || change == InputDeviceChange.Removed))
+        {
+            ApplyDeviceFilter();
+        }
+    }
+
+    private void ApplyDeviceFilter()
+    {
+        int slot = Mathf.Clamp(playerIndex, 0, 1) + 1;
+        string group = $"P{slot}{deviceMode}";
+        inputActions.asset.bindingMask = InputBinding.MaskByGroup(group);
+
+        if (deviceMode == DeviceMode.Keyboard)
+        {
+            inputActions.asset.devices = Keyboard.current == null
+                ? Array.Empty<InputDevice>()
+                : new InputDevice[] { Keyboard.current };
+            return;
+        }
+
+        inputActions.asset.devices = gamepadIndex < Gamepad.all.Count
+            ? new InputDevice[] { Gamepad.all[gamepadIndex] }
+            : Array.Empty<InputDevice>();
     }
 
     private void LateUpdate()
@@ -272,6 +318,7 @@ public class PlayerInputProvider : MonoBehaviour
         LeftKickPressed = false;
         RightKickPressed = false;
         HeavyAttackPressed = false;
+        HeavyPunchPressed = false;
         HeatBurstPressed = false;
         SpecialMovePressed = false;
         ThrowPressed = false;

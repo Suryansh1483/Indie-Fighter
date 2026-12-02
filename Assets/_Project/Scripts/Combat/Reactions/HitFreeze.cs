@@ -1,47 +1,64 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
-public class HitFreeze : MonoBehaviour
+public sealed class HitFreeze : MonoBehaviour
 {
-    public static HitFreeze Instance;
+    public static HitFreeze Instance { get; private set; }
 
     private Coroutine freezeRoutine;
+    private float resumeAtRealtime;
+    private float previousTimeScale = 1f;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         Instance = this;
     }
 
-    public void Freeze(
-        float duration
-    )
+    public void Freeze(float duration)
     {
-        // PREVENT STACKING
+        if (duration <= 0f)
+            return;
+
+        float requestedResume = Time.realtimeSinceStartup + duration;
         if (freezeRoutine != null)
         {
-            StopCoroutine(
-                freezeRoutine
-            );
+            resumeAtRealtime = Mathf.Max(resumeAtRealtime, requestedResume);
+            return;
         }
 
-        freezeRoutine =
-            StartCoroutine(
-                FreezeCoroutine(duration)
-            );
+        previousTimeScale = Time.timeScale;
+        resumeAtRealtime = requestedResume;
+        Time.timeScale = 0f;
+        freezeRoutine = StartCoroutine(ResumeWhenReady());
     }
 
-    private IEnumerator FreezeCoroutine(
-        float duration
-    )
+    private IEnumerator ResumeWhenReady()
     {
-        Time.timeScale = 0f;
+        while (Time.realtimeSinceStartup < resumeAtRealtime)
+            yield return null;
 
-        yield return new WaitForSecondsRealtime(
-            duration
-        );
-
-        Time.timeScale = 1f;
-
+        Time.timeScale = previousTimeScale;
         freezeRoutine = null;
+    }
+
+    private void OnDisable()
+    {
+        if (freezeRoutine != null)
+        {
+            StopCoroutine(freezeRoutine);
+            Time.timeScale = previousTimeScale;
+            freezeRoutine = null;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 }

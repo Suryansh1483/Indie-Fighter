@@ -1,77 +1,70 @@
+using System;
 using UnityEngine;
 
-public class HeatSystem : MonoBehaviour
+public sealed class HeatSystem : MonoBehaviour
 {
-    [Header("Heat Settings")]
-    [SerializeField]
-    private int maxHeat = 20;
+    [SerializeField, Min(1)] private int maxHeat = 20;
 
     private int currentHeat;
+    private float heatEndsAt;
+    private float activeDamageMultiplier = 1f;
 
-    // =========================
-    // ADD HEAT
-    // =========================
+    public int CurrentHeat => currentHeat;
+    public int MaxHeat => maxHeat;
+    public bool IsHeatActive => Time.time < heatEndsAt;
+    public float DamageMultiplier => IsHeatActive ? activeDamageMultiplier : 1f;
+    public event Action<int, int> HeatChanged;
+
+    private void Awake()
+    {
+        maxHeat = Mathf.Max(1, maxHeat);
+        currentHeat = Mathf.Clamp(currentHeat, 0, maxHeat);
+    }
+
     public void AddHeat(int amount)
     {
-        currentHeat += amount;
+        if (amount <= 0)
+            return;
 
-        currentHeat = Mathf.Clamp(
-            currentHeat,
-            0,
-            maxHeat
-        );
-
-        Debug.Log(
-            gameObject.name +
-            " Heat = " +
-            currentHeat
-        );
+        int previous = currentHeat;
+        currentHeat = Mathf.Min(maxHeat, currentHeat + amount);
+        if (currentHeat != previous)
+            HeatChanged?.Invoke(currentHeat, maxHeat);
     }
 
-    // =========================
-    // HEAT BURST CHECK
-    // =========================
-    public bool CanUseHeatBurst()
+    public bool CanUseHeatBurst() => currentHeat >= maxHeat;
+
+    public bool TrySpendHeat(int amount)
     {
-        return currentHeat >= maxHeat;
+        amount = Mathf.Max(0, amount);
+        if (currentHeat < amount)
+            return false;
+
+        currentHeat -= amount;
+        HeatChanged?.Invoke(currentHeat, maxHeat);
+        return true;
     }
 
-    // =========================
-    // CONSUME HEAT
-    // =========================
+    public void ActivateHeat(float duration, float damageMultiplier)
+    {
+        activeDamageMultiplier = Mathf.Max(1f, damageMultiplier);
+        heatEndsAt = Mathf.Max(heatEndsAt, Time.time + Mathf.Max(0f, duration));
+    }
+
     public void ConsumeHeat()
     {
         currentHeat = 0;
-
-        Debug.Log(
-            gameObject.name +
-            " Heat Consumed"
-        );
+        HeatChanged?.Invoke(currentHeat, maxHeat);
     }
 
-    // =========================
-    // RESET HEAT
-    // =========================
     public void ResetHeat()
     {
         currentHeat = 0;
-
-        Debug.Log(
-            gameObject.name +
-            " Heat Reset"
-        );
+        heatEndsAt = 0f;
+        activeDamageMultiplier = 1f;
+        HeatChanged?.Invoke(currentHeat, maxHeat);
     }
 
-    // =========================
-    // GETTERS
-    // =========================
-    public int GetCurrentHeat()
-    {
-        return currentHeat;
-    }
-
-    public int GetMaxHeat()
-    {
-        return maxHeat;
-    }
+    public int GetCurrentHeat() => currentHeat;
+    public int GetMaxHeat() => maxHeat;
 }

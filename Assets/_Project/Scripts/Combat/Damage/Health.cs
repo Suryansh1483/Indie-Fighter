@@ -1,116 +1,52 @@
+using System;
 using UnityEngine;
 
-public class Health : MonoBehaviour
+public sealed class Health : MonoBehaviour
 {
-    [Header("Health")]
-    [SerializeField] private int maxHealth = 100;
+    [SerializeField, Min(1)] private int maxHealth = 100;
 
     private int currentHealth;
+    private bool depletionRaised;
+
+    public int CurrentHealth => currentHealth;
+    public int MaxHealth => maxHealth;
+    public bool IsDepleted => currentHealth <= 0;
+
+    public event Action<int, int> HealthChanged;
+    public event Action Depleted;
 
     private void Awake()
     {
+        maxHealth = Mathf.Max(1, maxHealth);
         currentHealth = maxHealth;
     }
 
-    public void TakeDamage(
-        int damage,
-        float hitstunDuration,
-        Vector3 knockback
-    )
+    public int TakeDamage(int damage)
     {
-        currentHealth -= damage;
+        if (IsDepleted || damage <= 0)
+            return 0;
 
-        // HIT FREEZE
-        if (HitFreeze.Instance != null)
+        int previousHealth = currentHealth;
+        currentHealth = Mathf.Max(0, currentHealth - damage);
+        int appliedDamage = previousHealth - currentHealth;
+
+        HealthChanged?.Invoke(currentHealth, maxHealth);
+        if (IsDepleted && !depletionRaised)
         {
-            HitFreeze.Instance.Freeze(0.05f);
+            depletionRaised = true;
+            Depleted?.Invoke();
         }
 
-        currentHealth = Mathf.Clamp(
-            currentHealth,
-            0,
-            maxHealth
-        );
-
-        Debug.Log(
-            "Damage Taken = " + damage
-        );
-
-        // HIT REACTION
-        Animator animator =
-            GetComponent<Animator>();
-
-        if (animator != null)
-        {
-            animator.SetTrigger(
-                "HitReaction"
-            );
-        }
-
-        // HITSTUN + KNOCKBACK
-        PlayerMovement movement =
-            GetComponent<PlayerMovement>();
-
-        if (movement != null)
-        {
-            float finalHitstun =
-                hitstunDuration;
-
-            // =========================
-            // JUGGLE SYSTEM
-            // =========================
-            int juggleCount =
-                movement.GetJuggleCount();
-
-            if (movement.IsAirborne())
-            {
-                movement.AddJuggleHit();
-
-                // LESS STUN EACH AIR HIT
-                finalHitstun *=
-                    Mathf.Clamp(
-                        1.5f -
-                        (juggleCount * 0.2f),
-                        0.3f,
-                        1.5f
-                    );
-            }
-
-            movement.ApplyHitstun(
-                finalHitstun
-            );
-
-            movement.ApplyKnockback(
-                knockback
-            );
-        }
-
-        // DEATH
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
-    }
-
-    private void Die()
-    {
-        Debug.Log(
-            gameObject.name + " died."
-        );
+        return appliedDamage;
     }
 
     public void ResetHealth()
     {
         currentHealth = maxHealth;
+        depletionRaised = false;
+        HealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    public int GetCurrentHealth()
-    {
-        return currentHealth;
-    }
-
-    public int GetMaxHealth()
-    {
-        return maxHealth;
-    }
+    public int GetCurrentHealth() => currentHealth;
+    public int GetMaxHealth() => maxHealth;
 }

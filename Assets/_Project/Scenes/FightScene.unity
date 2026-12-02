@@ -468,6 +468,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AttackHitbox
   CurrentAttackType: 0
   CurrentAttackHeight: 0
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!65 &336841592
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -759,7 +762,6 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -897,6 +899,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ba3efc710ca887409571df7548b799d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputProvider
+  playerIndex: 0
+  deviceMode: 0
+  gamepadIndex: 0
 --- !u!4 &466044836
 Transform:
   m_ObjectHideFlags: 0
@@ -1001,6 +1006,7 @@ GameObject:
   m_Component:
   - component: {fileID: 759259319}
   - component: {fileID: 759259320}
+  - component: {fileID: 759259321}
   m_Layer: 5
   m_Name: Player2HealthBar
   m_TagString: Untagged
@@ -1080,6 +1086,20 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &759259321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 759259318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 434cc3fe5c39fa741a4eb11311114781, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthBarUI
+  targetHealth: {fileID: 893698477}
+  healthSlider: {fileID: 759259320}
 --- !u!1 &798269206
 GameObject:
   m_ObjectHideFlags: 0
@@ -1180,6 +1200,10 @@ GameObject:
   - component: {fileID: 893698486}
   - component: {fileID: 893698485}
   - component: {fileID: 893698484}
+  - component: {fileID: 893698487}
+  - component: {fileID: 893698488}
+  - component: {fileID: 893698489}
+  - component: {fileID: 893698490}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Untagged
@@ -1213,6 +1237,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 6
+  waitForFightStart: 1
   crouchMoveSpeed: 3
   jumpForce: 7
   dashSpeed: 14
@@ -1230,6 +1255,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ba3efc710ca887409571df7548b799d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputProvider
+  playerIndex: 1
+  deviceMode: 0
+  gamepadIndex: 0
 --- !u!54 &893698472
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1351,6 +1379,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1576934269}
+  - {fileID: 2029242355}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &893698477
@@ -1378,6 +1407,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0d8790a5b4220c4897eea95dbd79c03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockController
+  maxGuard: 100
+  guardRegenPerSecond: 18
+  guardRegenDelay: 1
+  guardBreakSeconds: 1.1
 --- !u!114 &893698479
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1472,6 +1505,71 @@ MonoBehaviour:
   scalingPerHit: 0.1
   minimumScaling: 0.4
   comboResetTime: 1
+--- !u!114 &893698487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893698468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79678c5f9790bd948a2e110418a0c480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatResolver
+  damageTakenMultiplier: 1
+  blockKnockbackMultiplier: 0.15
+  finalBlowLaunch: 5
+  koLockSeconds: 2
+--- !u!114 &893698488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893698468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65cfcabe7fa49394a8e5c7f24a09dcc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackController
+  moveSet: {fileID: 11400000, guid: b5f922ed23021bb46ab213039d20e3fe, type: 2}
+  attackHitbox: {fileID: 2029242357}
+  inputBufferTime: 0.2
+--- !u!95 &893698489
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893698468}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9673a91998698c24798c6719035408f0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &893698490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 893698468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2460fb1d5721beb409432fa98b01ee58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
 --- !u!1 &953618113
 GameObject:
   m_ObjectHideFlags: 0
@@ -2093,6 +2191,7 @@ GameObject:
   - component: {fileID: 1246065277}
   - component: {fileID: 1246065276}
   - component: {fileID: 1246065275}
+  - component: {fileID: 1246065278}
   m_Layer: 0
   m_Name: Player1
   m_TagString: Untagged
@@ -2113,6 +2212,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 6
+  waitForFightStart: 1
   crouchMoveSpeed: 3
   jumpForce: 7
   dashSpeed: 14
@@ -2130,6 +2230,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ba3efc710ca887409571df7548b799d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputProvider
+  playerIndex: 0
+  deviceMode: 0
+  gamepadIndex: 0
 --- !u!54 &1246065259
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2251,6 +2354,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 336841590}
+  - {fileID: 1344151536}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1246065264
@@ -2312,9 +2416,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65cfcabe7fa49394a8e5c7f24a09dcc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttackController
+  moveSet: {fileID: 11400000, guid: b5f922ed23021bb46ab213039d20e3fe, type: 2}
   attackHitbox: {fileID: 336841592}
   inputBufferTime: 0.2
-  cancelWindowTime: 0.15
 --- !u!114 &1246065268
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2353,6 +2457,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0d8790a5b4220c4897eea95dbd79c03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockController
+  maxGuard: 100
+  guardRegenPerSecond: 18
+  guardRegenDelay: 1
+  guardBreakSeconds: 1.1
 --- !u!114 &1246065272
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2433,6 +2541,22 @@ MonoBehaviour:
   scalingPerHit: 0.1
   minimumScaling: 0.4
   comboResetTime: 1
+--- !u!114 &1246065278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1246065256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79678c5f9790bd948a2e110418a0c480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatResolver
+  damageTakenMultiplier: 1
+  blockKnockbackMultiplier: 0.15
+  finalBlowLaunch: 5
+  koLockSeconds: 2
 --- !u!1 &1248936518
 GameObject:
   m_ObjectHideFlags: 0
@@ -2599,6 +2723,74 @@ MonoBehaviour:
   minFOV: 38
   maxFOV: 50
   zoomLimiter: 12
+--- !u!1 &1344151535
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1344151536}
+  - component: {fileID: 1344151537}
+  - component: {fileID: 1344151538}
+  m_Layer: 0
+  m_Name: BodyHurtbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1344151536
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344151535}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1246065263}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1344151537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344151535}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c027847afb736c48aaba2257c62f30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hurtbox
+--- !u!136 &1344151538
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344151535}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1348127355
 GameObject:
   m_ObjectHideFlags: 0
@@ -2849,7 +3041,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1495097412}
   m_Enabled: 1
-  serializedVersion: 13
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
   m_Intensity: 1
@@ -2901,7 +3093,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShapeRadius: 0.025
+  m_ShadowRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -3551,6 +3743,77 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2029242354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2029242355}
+  - component: {fileID: 2029242356}
+  - component: {fileID: 2029242357}
+  m_Layer: 0
+  m_Name: AttackHitbox
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2029242355
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029242354}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 893698476}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2029242356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029242354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c746c5ccc2f8747873b461e4d8e164, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AttackHitbox
+  CurrentAttackType: 0
+  CurrentAttackHeight: 0
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!65 &2029242357
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2029242354}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.7, y: 0.8, z: 0.7}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2038581982
 GameObject:
   m_ObjectHideFlags: 0

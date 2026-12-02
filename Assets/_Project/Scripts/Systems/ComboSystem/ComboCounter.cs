@@ -47,8 +47,14 @@ public class ComboCounter : MonoBehaviour
     private void ResetCombo()
     {
         currentCombo = 0;
+        comboTimer = 0f;
 
         Debug.Log("COMBO RESET");
+    }
+
+    public void ResetForRound()
+    {
+        ResetCombo();
     }
 
     public int GetCurrentCombo()
