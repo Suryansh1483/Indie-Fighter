@@ -19,6 +19,22 @@ public class FightCamera : MonoBehaviour
 
     private Camera cam;
 
+    public void Configure(
+        Transform firstPlayer,
+        Transform secondPlayer,
+        Vector3 cameraOffset,
+        float minimumFov,
+        float maximumFov,
+        float distanceForMaximumFov)
+    {
+        player1 = firstPlayer;
+        player2 = secondPlayer;
+        offset = cameraOffset;
+        minFOV = minimumFov;
+        maxFOV = maximumFov;
+        zoomLimiter = Mathf.Max(1f, distanceForMaximumFov);
+    }
+
     private void Awake()
     {
         cam = GetComponent<Camera>();
