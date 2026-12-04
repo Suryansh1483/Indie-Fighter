@@ -3,14 +3,17 @@ using UnityEngine;
 public sealed class HitReactionController : MonoBehaviour
 {
     private Animator animator;
+    private PlayerAnimationController animationPresentation;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        animationPresentation = GetComponent<PlayerAnimationController>();
     }
 
     public void PlayReaction(HitReactionType reaction, string trigger)
     {
+        animationPresentation?.PlayHitReaction(reaction);
         if (animator == null)
             return;
 
@@ -20,6 +23,7 @@ public sealed class HitReactionController : MonoBehaviour
 
     public void PlayBlockReaction()
     {
+        animationPresentation?.PlayHitReaction(HitReactionType.Light);
         if (animator != null)
             animator.SetTrigger("HitReaction");
     }

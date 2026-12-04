@@ -18,6 +18,7 @@ public sealed class PlayerAttackController : MonoBehaviour
     private AttackHitbox hitbox;
     private BlockController blockController;
     private Health health;
+    private PlayerAnimationController animationPresentation;
     private HeatSystem heat;
     private Coroutine attackRoutine;
     private CombatAttackData currentAttack;
@@ -41,6 +42,7 @@ public sealed class PlayerAttackController : MonoBehaviour
         stateMachine = GetComponent<PlayerStateMachine>();
         blockController = GetComponent<BlockController>();
         health = GetComponent<Health>();
+        animationPresentation = GetComponent<PlayerAnimationController>();
         heat = GetComponent<HeatSystem>();
 
         if (attackHitbox == null)
@@ -167,6 +169,7 @@ public sealed class PlayerAttackController : MonoBehaviour
             cooldownExpiry[type] = Time.time + attack.cooldownSeconds;
 
         currentAttack = attack;
+        animationPresentation?.BeginAttack(attack.attackType);
         canCancelAttack = false;
         attackRoutine = StartCoroutine(ExecuteAttack(attack));
         PlayAttackAudio(type);
@@ -247,6 +250,7 @@ public sealed class PlayerAttackController : MonoBehaviour
             StopCoroutine(attackRoutine);
         EndHitboxWindow();
         currentAttack = null;
+        animationPresentation?.EndAttack();
         attackRoutine = null;
         phase = AttackPhase.Idle;
         canCancelAttack = false;
@@ -256,6 +260,7 @@ public sealed class PlayerAttackController : MonoBehaviour
     {
         EndHitboxWindow();
         currentAttack = null;
+        animationPresentation?.EndAttack();
         attackRoutine = null;
         phase = AttackPhase.Idle;
         canCancelAttack = false;
